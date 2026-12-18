@@ -92,7 +92,7 @@ A Java service: the `test` job becomes
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
 
-and its Dockerfile compiles in a stage pinned to the build platform (`FROM --platform=$BUILDPLATFORM gradle:… AS build`): the JAR is the same for every architecture, so Gradle never runs under QEMU.
+(`apt-packages: softhsm2` installs Ubuntu packages that its tests need), and its Dockerfile compiles in a stage pinned to the build platform (`FROM --platform=$BUILDPLATFORM gradle:… AS build`): the JAR is the same for every architecture, so Gradle never runs under QEMU.
 
 A frontend: `node-ci.yml` with `test-command` writing the coverage report Sonar reads (e.g. `npx vitest run --coverage`) and `extra-checks: npx tsc --noEmit`.
 
