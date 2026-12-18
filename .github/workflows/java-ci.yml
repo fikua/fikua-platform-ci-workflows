@@ -21,6 +21,10 @@ on:
         description: Gradle tasks to run (before `sonar` when enabled).
         type: string
         default: build
+      apt-packages:
+        description: Ubuntu packages the tests need (space-separated), e.g. softhsm2.
+        type: string
+        default: ''
       sonar:
         description: Run the `sonar` Gradle task after the build (needs SONAR_TOKEN).
         type: boolean
@@ -48,6 +52,15 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: ${{ inputs.sonar && 0 || 1 }}
+
+      - name: Ubuntu packages
+        if: inputs.apt-packages != ''
+        env:
+          APT_PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -r -a packages <<< "$APT_PACKAGES"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends -- "${packages[@]}"
 
       - name: Set up JDK
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
