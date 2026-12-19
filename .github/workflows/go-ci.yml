@@ -13,6 +13,10 @@ on:
         description: Start PostgreSQL 17 and export TEST_DATABASE_URL.
         type: boolean
         default: false
+      apt-packages:
+        description: Ubuntu packages the tests need (space-separated), e.g. softhsm2.
+        type: string
+        default: ''
       test-command:
         description: Command that runs the tests.
         type: string
@@ -35,6 +39,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Ubuntu packages
+        if: inputs.apt-packages != ''
+        env:
+          APT_PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -r -a packages <<< "$APT_PACKAGES"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends -- "${packages[@]}"
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0

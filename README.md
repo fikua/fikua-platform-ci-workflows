@@ -4,7 +4,7 @@ Shared GitHub Actions workflows for the repositories of the `fikua` organization
 
 | Workflow | What it does | Secrets | Caller grants |
 | --- | --- | --- | --- |
-| `go-ci.yml` | gofmt, `go vet`, `go build`, tests (optional throwaway PostgreSQL, extra checks) | — | `contents: read` |
+| `go-ci.yml` | gofmt, `go vet`, `go build`, tests (optional throwaway PostgreSQL, Ubuntu packages, extra checks) | — | `contents: read` |
 | `java-ci.yml` | Gradle build and tests; optional Sonar through the `org.sonarqube` Gradle plugin | `SONAR_TOKEN` (with `sonar`) | `contents: read`, `pull-requests: read` |
 | `node-ci.yml` | `npm ci`, build, tests, extra checks; optional Sonar scan | `SONAR_TOKEN` (with `sonar`) | `contents: read`, `pull-requests: read` |
 | `sonar.yml` | Go tests with coverage + SonarQube Cloud scan | `SONAR_TOKEN` | `contents: read`, `pull-requests: read` |
