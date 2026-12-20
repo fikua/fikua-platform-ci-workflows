@@ -8,7 +8,7 @@ Shared GitHub Actions workflows for the repositories of the `fikua` organization
 | `java-ci.yml` | Gradle build and tests; optional Sonar through the `org.sonarqube` Gradle plugin | `SONAR_TOKEN` (with `sonar`) | `contents: read`, `pull-requests: read` |
 | `node-ci.yml` | `npm ci`, build, tests, extra checks; optional Sonar scan | `SONAR_TOKEN` (with `sonar`) | `contents: read`, `pull-requests: read` |
 | `sonar.yml` | Go tests with coverage + SonarQube Cloud scan | `SONAR_TOKEN` | `contents: read`, `pull-requests: read` |
-| `image-release.yml` | multi-arch image to `ghcr.io/fikua/<image>` (+ Docker Hub `fikua/<image>` while ADR 0015 lasts) | `DOCKER_USERNAME`, `DOCKER_TOKEN` (with `dockerhub`) | `contents: read`, `packages: write` |
+| `image-release.yml` | multi-arch image to `ghcr.io/fikua/<image>` | — | `contents: read`, `packages: write` |
 | `release-check.yml` | decides whether a scheduled patch release is needed: changes on `main` since the last `vX.Y.Z`, or fixable HIGH/CRITICAL OS findings in its image (Trivy). Output `version` (empty for none) | — | `contents: read`, `packages: read` |
 | `github-release.yml` | creates the tag `vX.Y.Z` and its GitHub release with generated notes | — | `contents: write` |
 | `codeql.yml` | CodeQL, `security-and-quality` queries (public repositories only) | — | `contents: read`, `security-events: write` |
@@ -73,9 +73,6 @@ jobs:
     uses: fikua/fikua-platform-ci-workflows/.github/workflows/image-release.yml@<sha>  # v1.1.0
     with:
       image: my-service
-    secrets:
-      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
 ```
 
 A Java service: the `test` job becomes
@@ -172,7 +169,6 @@ jobs:
     with:
       image: <image>
       version: ${{ needs.check.outputs.version }}
-      dockerhub: false
 
   release:
     needs: [check, image]
