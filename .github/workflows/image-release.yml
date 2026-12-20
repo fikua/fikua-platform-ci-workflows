@@ -1,7 +1,7 @@
 name: Image release
 
 # Reusable: builds a multi-arch image and pushes it to ghcr.io/fikua/<image>
-# (ADR 0015) and, while the migration lasts, to Docker Hub fikua/<image>.
+# (ADR 0015).
 # Tags: latest (main and v* tags), sha-<short>, and X.Y.Z on releases.
 # A release is a pushed vX.Y.Z tag, or the `version` input (a scheduled release,
 # see release-check.yml), which builds the current commit as X.Y.Z. The build
@@ -32,10 +32,11 @@ on:
         type: string
         default: ''
       dockerhub:
-        description: Also push to Docker Hub (needs DOCKER_USERNAME and DOCKER_TOKEN). Ends with ADR 0015 step 7.
+        description: Deprecated and ignored, nothing goes to Docker Hub any more (ADR 0015). Removed in the next major.
         type: boolean
-        default: true
+        default: false
     secrets:
+      # Deprecated and ignored, like the dockerhub input.
       DOCKER_USERNAME:
         required: false
       DOCKER_TOKEN:
@@ -67,13 +68,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        if: inputs.dockerhub
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3.7.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
-
       - name: Release version
         id: version
         env:
@@ -90,9 +84,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051  # v5.10.0
         with:
-          images: |
-            ghcr.io/fikua/${{ inputs.image }}
-            name=fikua/${{ inputs.image }},enable=${{ inputs.dockerhub }}
+          images: ghcr.io/fikua/${{ inputs.image }}
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=${{ inputs.version }},enable=${{ inputs.version != '' }}
